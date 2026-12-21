@@ -1,0 +1,15 @@
+{
+  "id": "0193f7a2-0000-7000-8000-000000000006",
+  "type": "payment.ready",
+  "source": "payment",
+  "time": "2026-12-18T14:00:00+09:00",
+  "version": 1,
+  "data": {
+    "paymentId": "0193f7a2-1c3d-7a10-8b20-0000000000b1",
+    "reservationId": "0193f7a2-1c3d-7a10-8b20-000000000001",
+    "userId": "0193f7a2-1c3d-7a10-8b20-0000000000aa",
+    "method": "card",
+    "amount": 198000,
+    "sessionId": "0193f7a2-5e55-7000-8000-000000000001"
+  }
+}

@@ -1,0 +1,63 @@
+# make platform 이 Istio·Strimzi operator 설치 뒤 kubectl apply -k 로 올리는 묶음(standard 프로필).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../istio-addons
+  - ../../grafana
+  - ../../otel-collector
+  - ../../kafka-ui
+  - ../../../kafka
+  - ../../../data
+patches:
+  # Grafana: seatline 대시보드 폴더·알림 프로비저닝, 데이터소스 uid 고정, SMTP → Mailpit
+  - target: { kind: ConfigMap, name: grafana, namespace: istio-system }
+    patch: |-
+      - op: replace
+        path: /data/datasources.yaml
+        value: |
+          apiVersion: 1
+          datasources:
+          - access: proxy
+            editable: true
+            isDefault: true
+            jsonData:
+              timeInterval: 15s
+            name: Prometheus
+            uid: prometheus
+            orgId: 1
+            type: prometheus
+            url: http://prometheus:9090
+      - op: replace
+        path: /data/dashboardproviders.yaml
+        value: |
+          apiVersion: 1
+          providers:
+          - { name: istio, folder: istio, orgId: 1, type: file, disableDeletion: false, options: { path: /var/lib/grafana/dashboards/istio } }
+          - { name: istio-services, folder: istio, orgId: 1, type: file, disableDeletion: false, options: { path: /var/lib/grafana/dashboards/istio-services } }
+          - { name: seatline, folder: seatline, orgId: 1, type: file, disableDeletion: false, options: { path: /var/lib/grafana/dashboards/seatline } }
+  - target: { kind: Deployment, name: grafana }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: { name: dashboards-seatline, configMap: { name: seatline-grafana-dashboards } }
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: { name: alerting-seatline, configMap: { name: seatline-grafana-alerting } }
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: { name: dashboards-seatline, mountPath: /var/lib/grafana/dashboards/seatline }
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: { name: alerting-seatline, mountPath: /etc/grafana/provisioning/alerting }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: GF_SMTP_ENABLED, value: "true" }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: GF_SMTP_HOST, value: "mailpit.data.svc:1025" }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: GF_SMTP_FROM_ADDRESS, value: "grafana@seatline.local" }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: GF_SMTP_SKIP_VERIFY, value: "true" }

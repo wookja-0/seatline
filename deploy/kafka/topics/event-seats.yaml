@@ -1,0 +1,14 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: event-seats
+  namespace: kafka
+  labels: { strimzi.io/cluster: seatline-kafka }
+spec:
+  topicName: event.seats
+  partitions: 6
+  replicas: 1
+  config:
+    cleanup.policy: compact
+    min.cleanable.dirty.ratio: 0.1
+    segment.ms: 3600000

@@ -1,0 +1,5 @@
+# KEDA(차트 keda 2.21.2). notification·analytics의 Kafka consumer lag 기반 확장(docs/operations.md KEDA)
+resources:
+  operator: { requests: { cpu: 50m, memory: 64Mi }, limits: { memory: 256Mi } }
+  metricServer: { requests: { cpu: 25m, memory: 64Mi }, limits: { memory: 256Mi } }
+  webhooks: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } }

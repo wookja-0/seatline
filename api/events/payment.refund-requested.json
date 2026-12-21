@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seatline.local/events/payment.refund-requested.json",
+  "title": "payment.refund-requested",
+  "description": "payment.refund-requested 이벤트 공통 형식(docs/events.md). source=reservation",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "source",
+    "time",
+    "version",
+    "data"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "type": {
+      "const": "payment.refund-requested"
+    },
+    "source": {
+      "const": "reservation"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?\\+09:00$"
+    },
+    "version": {
+      "const": 1
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "reservationId",
+        "paymentId",
+        "amount",
+        "reason"
+      ],
+      "properties": {
+        "reservationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "paymentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "enum": [
+            "REFUNDED"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "SeatRef": {
+      "type": "object",
+      "required": [
+        "seatId",
+        "zone",
+        "row",
+        "no",
+        "grade",
+        "price"
+      ],
+      "properties": {
+        "seatId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "zone": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "2F"
+          ]
+        },
+        "row": {
+          "type": "string",
+          "minLength": 1
+        },
+        "no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "grade": {
+          "enum": [
+            "VIP",
+            "R",
+            "S"
+          ]
+        },
+        "price": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Seats": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/SeatRef"
+      }
+    },
+    "Envelope": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "source",
+        "time",
+        "version",
+        "data"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "type": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?\\+09:00$"
+        },
+        "version": {
+          "const": 1
+        },
+        "data": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+# docs/api.md 기준. make contract(K3)가 경로·코드를 문서와 비교한다.
+openapi: 3.1.0
+info:
+  title: seatline analytics (admin)
+  version: 1.0.0
+  description: docs/api.md 기준. 시간은 +09:00 RFC3339, 금액은 원 단위 정수, ID는 UUIDv7.
+servers:
+- url: http://localhost
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+security:
+- bearer: []
+paths:
+  /api/analytics/shows/{eventId}/sales:
+    get:
+      summary: 판매 현황
+      responses:
+        '200':
+          description: 성공
+        '401': &id001
+          description: '오류 { error: { code, message, details } }'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403': *id001
+        '404': *id001
+  /api/analytics/shows/{eventId}/hourly:
+    get:
+      summary: 시간대별 예매
+      responses:
+        '200':
+          description: 성공
+        '401': *id001
+        '403': *id001
+        '404': *id001
+  /api/analytics/top-shows:
+    get:
+      summary: 판매 상위 공연
+      responses:
+        '200':
+          description: 성공
+        '401': *id001
+        '403': *id001

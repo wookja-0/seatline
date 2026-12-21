@@ -1,0 +1,17 @@
+# I5 변형: payment → mock-pg /v1/payments/confirm 503 100% — 3회째 실패의 보상 흐름(S16 E2E_FAULT=all)을 확정적으로 본다.
+# 원복: make experiment-revert NAME=i5 (i5-* 전부 삭제)
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: mock-pg-experiment
+  namespace: seatline
+spec:
+  hosts: [mock-pg.seatline.svc.cluster.local]
+  http:
+    - name: confirm-fault
+      match: [{ uri: { exact: /v1/payments/confirm } }]
+      fault:
+        abort: { percentage: { value: 100 }, httpStatus: 503 }
+      route: [{ destination: { host: mock-pg.seatline.svc.cluster.local } }]
+    - name: default
+      route: [{ destination: { host: mock-pg.seatline.svc.cluster.local } }]

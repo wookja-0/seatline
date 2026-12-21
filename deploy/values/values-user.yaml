@@ -1,0 +1,19 @@
+name: user
+env:
+  JWT_PRIVATE_KEY_PATH: /secrets/jwt/private.pem
+  JWT_TTL: 1h
+envFromSecrets:
+  - { name: user-db, keys: { DATABASE_URL: url } }
+secretMounts:
+  - { secret: user-jwt-keys, path: /secrets/jwt }
+# 오픈 러시(로그인 2,000건 동시)에서 사이드카가 기본 한도 192Mi로 OOMKilled → 연결이 끊겨 503(UC). user만 512Mi
+podAnnotations:
+  sidecar.istio.io/proxyMemory: "128Mi"
+  sidecar.istio.io/proxyMemoryLimit: "512Mi"
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 512Mi }
+migration:
+  enabled: true
+  command: ["node", "dist/migrate.js"]
+image: { tag: "4e58bf0" }   # make release가 갱신

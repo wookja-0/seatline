@@ -1,0 +1,12 @@
+name: mock-pg
+replicas: 2
+env:
+  REDIS_URL: redis://redis.data.svc:6379/1
+  CONFIRM_FAIL_RATE: "0"
+  CONFIRM_LATENCY_MS: "0"
+  ALLOWED_REDIRECT_ORIGINS: http://localhost
+  SESSION_TTL: 5m
+pdb: { enabled: true }
+migration:
+  enabled: false
+image: { tag: "8899db6" }   # make release가 갱신

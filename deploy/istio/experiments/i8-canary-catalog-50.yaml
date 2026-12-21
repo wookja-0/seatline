@@ -1,0 +1,154 @@
+# I8 canary event-catalog v1/v2 = 50/50 (Gateway VirtualService seatline 교체 + 메시 안 호출도 같은 비율).
+# v2는 scripts/experiment.sh가 같은 이미지로 APP_VERSION=v2(헤더 x-catalog-version: v2)로 띄운다. 원복: make experiment-revert NAME=i8-canary-catalog
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: seatline
+  namespace: seatline
+spec:
+  hosts:
+  - '*'
+  gateways:
+  - seatline
+  http:
+  - name: blocked-internal
+    match:
+    - uri:
+        prefix: /internal/
+    - uri:
+        prefix: /v1/
+    directResponse:
+      status: 404
+      body:
+        string: '{"error":{"code":"NOT_FOUND","message":"찾을 수 없어요."}}'
+    headers:
+      response:
+        set:
+          content-type: application/json
+  - name: user
+    match:
+    - uri:
+        prefix: /api/users
+    - uri:
+        prefix: /api/auth
+    route:
+    - destination:
+        host: user.seatline.svc.cluster.local
+        port:
+          number: 8080
+  - name: event-catalog
+    match:
+    - uri:
+        prefix: /api/events
+    - uri:
+        prefix: /api/shows
+    route:
+    - destination:
+        host: event-catalog.seatline.svc.cluster.local
+        port:
+          number: 8080
+        subset: v1
+      weight: 50
+    - destination:
+        host: event-catalog.seatline.svc.cluster.local
+        port:
+          number: 8080
+        subset: v2
+      weight: 50
+  - name: queue
+    match:
+    - uri:
+        prefix: /api/queue
+    route:
+    - destination:
+        host: queue.seatline.svc.cluster.local
+        port:
+          number: 8080
+  - name: reservation
+    match:
+    - uri:
+        prefix: /api/reservations
+    route:
+    - destination:
+        host: reservation.seatline.svc.cluster.local
+        port:
+          number: 8080
+  - name: payment
+    match:
+    - uri:
+        prefix: /api/payments
+    route:
+    - destination:
+        host: payment.seatline.svc.cluster.local
+        port:
+          number: 8080
+  - name: analytics
+    match:
+    - uri:
+        prefix: /api/analytics
+    route:
+    - destination:
+        host: analytics.seatline.svc.cluster.local
+        port:
+          number: 8080
+  - name: api-unknown
+    match:
+    - uri:
+        prefix: /api/
+    directResponse:
+      status: 404
+      body:
+        string: '{"error":{"code":"NOT_FOUND","message":"찾을 수 없어요."}}'
+    headers:
+      response:
+        set:
+          content-type: application/json
+  - name: mock-pg
+    match:
+    - uri:
+        prefix: /pg/
+    route:
+    - destination:
+        host: mock-pg.seatline.svc.cluster.local
+        port:
+          number: 8080
+  - name: web
+    route:
+    - destination:
+        host: web.seatline.svc.cluster.local
+        port:
+          number: 8080
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: event-catalog-canary
+  namespace: seatline
+spec:
+  host: event-catalog.seatline.svc.cluster.local
+  subsets:
+  - name: v1
+    labels:
+      version: v1
+  - name: v2
+    labels:
+      version: v2
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: event-catalog-canary
+  namespace: seatline
+spec:
+  hosts:
+  - event-catalog.seatline.svc.cluster.local
+  http:
+  - route:
+    - destination:
+        host: event-catalog.seatline.svc.cluster.local
+        subset: v1
+      weight: 50
+    - destination:
+        host: event-catalog.seatline.svc.cluster.local
+        subset: v2
+      weight: 50

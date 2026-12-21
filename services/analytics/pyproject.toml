@@ -1,0 +1,38 @@
+[project]
+name = "seatline-analytics"
+version = "0.1.0"
+description = "seatline analytics: 공연별 판매 현황, 시간대별 예매량, 결제 지표"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.168",
+  "uvicorn[standard]>=0.58",
+  "sqlalchemy[asyncio]>=2.1",
+  "asyncpg>=0.32",
+  "aiokafka>=0.15",
+  "cramjam>=2.9",  # snappy·lz4·zstd 압축 해제(franz-go 기본 압축이 snappy)
+  "alembic>=1.20",
+  "pyjwt[crypto]>=2.15",
+  "prometheus-client>=0.27",
+  "httpx>=0.29",
+  "opentelemetry-sdk>=1.46",
+  "opentelemetry-exporter-otlp-proto-grpc>=1.46",
+  "opentelemetry-instrumentation-fastapi>=0.67b2",
+  "psycopg[binary]>=3.2",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "pytest-asyncio>=1.5", "testcontainers[postgres]>=4.15", "ruff>=0.17"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+pythonpath = ["."]
+markers = ["integration: testcontainers 필요"]

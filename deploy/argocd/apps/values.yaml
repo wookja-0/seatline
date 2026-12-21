@@ -1,0 +1,15 @@
+repoURL: http://gitea-http.gitea.svc.cluster.local:3000/seatline/seatline.git
+profile: standard          # lite면 profile-lite.yaml을 더한다
+baseUrl: http://localhost  # HTTP_PORT가 80이 아니면 make gitops-up이 http://localhost:<port>로 바꾼다
+# keda: true → KEDA ScaledObject 사용(KEDA는 make gitops-up이 설치. helm 배포(make deploy)에서는 꺼 둔다)
+services:
+  - { name: user }
+  - { name: event-catalog }
+  - { name: reservation }
+  - { name: queue }
+  - { name: payment }
+  - { name: mock-pg }
+  - { name: expiry-worker }
+  - { name: notification, keda: true }
+  - { name: analytics, keda: true }
+  - { name: web }

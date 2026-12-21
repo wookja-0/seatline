@@ -1,0 +1,36 @@
+{{- range .Values.services }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .name }}
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: {{ $.Values.repoURL }}
+    targetRevision: main
+    path: deploy/charts/service
+    helm:
+      releaseName: {{ .name }}
+      valueFiles:
+        - ../../values/values-{{ .name }}.yaml
+        {{- if eq $.Values.profile "lite" }}
+        - ../../values/profile-lite.yaml
+        {{- end }}
+      {{- $params := dict }}
+      {{- if .keda }}{{ $_ := set $params "keda.enabled" "true" }}{{ end }}
+      {{- if ne $.Values.baseUrl "http://localhost" }}
+      {{- if has .name (list "payment" "notification") }}{{ $_ := set $params "env.PUBLIC_BASE_URL" $.Values.baseUrl }}{{ end }}
+      {{- if eq .name "mock-pg" }}{{ $_ := set $params "env.ALLOWED_REDIRECT_ORIGINS" $.Values.baseUrl }}{{ end }}
+      {{- end }}
+      {{- if $params }}
+      parameters:
+        {{- range $k, $v := $params }}
+        - { name: {{ $k }}, value: {{ $v | quote }} }
+        {{- end }}
+      {{- end }}
+  destination: { server: https://kubernetes.default.svc, namespace: seatline }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+{{- end }}

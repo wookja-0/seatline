@@ -1,0 +1,27 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: seatline
+servers: 1
+agents: 2     # lite는 make cluster-up이 --agents 0 으로 덮어씀
+# ports는 적지 않는다: make cluster-up이 --port "${HTTP_PORT}:80@loadbalancer" 로 넣는다
+registries:
+  create:
+    name: k3d-seatline-registry   # k3d v5.9는 접두어를 붙이지 않으므로 이름에 직접 넣는다
+    host: "0.0.0.0"
+    hostPort: "5001"
+options:
+  k3d:
+    loadbalancer:
+      # 기본 worker_connections 1024는 오픈 러시(1,000–2,000 VU)와 대기열 채우기에서 바닥나
+      # localhost:80 연결이 리셋되고 API(6443)도 끊긴다
+      configOverrides:
+        - settings.workerConnections=8192
+  k3s:
+    extraArgs:
+      - arg: --disable=traefik
+        nodeFilters: [server:*]
+  kubeconfig:
+    # 사용자 ~/.kube/config 는 건드리지 않는다. cluster.sh가 .host/kubeconfig 로 따로 쓴다
+    updateDefaultKubeconfig: false
+    switchCurrentContext: false

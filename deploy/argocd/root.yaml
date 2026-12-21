@@ -1,0 +1,19 @@
+# app-of-apps 루트(docs/operations.md GitOps). scripts/gitops.sh가 profile을 MEM_PROFILE로 바꿔 적용한다.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://gitea-http.gitea.svc.cluster.local:3000/seatline/seatline.git
+    targetRevision: main
+    path: deploy/argocd/apps
+    helm:
+      valuesObject:
+        profile: standard
+        baseUrl: http://localhost
+  destination: { server: https://kubernetes.default.svc, namespace: argocd }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

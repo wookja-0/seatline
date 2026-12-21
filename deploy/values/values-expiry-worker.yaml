@@ -1,0 +1,10 @@
+name: expiry-worker
+env:
+  KAFKA_BROKERS: seatline-kafka-kafka-bootstrap.kafka.svc:9092
+  EXPIRY_INTERVAL: 60s
+  EXPIRY_BATCH: "500"
+envFromSecrets:
+  - { name: expiry-worker-db, keys: { DATABASE_URL: url } }
+migration:
+  enabled: false
+image: { tag: "1870297" }   # make release가 갱신

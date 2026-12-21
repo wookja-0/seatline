@@ -1,0 +1,5 @@
+apiVersion: v2
+name: seatline-apps
+description: 서비스별 ArgoCD Application(공통 chart + values-<svc>.yaml)
+type: application
+version: 0.1.0

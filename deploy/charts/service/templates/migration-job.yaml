@@ -1,0 +1,33 @@
+{{- if .Values.migration.enabled }}
+# helm pre-install/pre-upgrade hook: 배포 전에 스키마 적용. sidecar 주입 끔.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "svc.name" . }}-migrate
+  labels: {{- include "svc.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels:
+        app: {{ include "svc.name" . }}-migrate
+        app.kubernetes.io/part-of: seatline
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      restartPolicy: OnFailure
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532 }
+      containers:
+        - name: migrate
+          image: {{ .Values.migration.image | default (include "svc.image" .) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: {{- toYaml .Values.migration.command | nindent 12 }}
+          env: {{- include "svc.env" . | nindent 12 }}
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 256Mi }
+{{- end }}

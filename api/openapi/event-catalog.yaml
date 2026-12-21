@@ -1,0 +1,103 @@
+# docs/api.md 기준. make contract(K3)가 경로·코드를 문서와 비교한다.
+openapi: 3.1.0
+info:
+  title: seatline event-catalog
+  version: 1.0.0
+  description: docs/api.md 기준. 시간은 +09:00 RFC3339, 금액은 원 단위 정수, ID는 UUIDv7.
+servers:
+- url: http://localhost
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+security:
+- bearer: []
+paths:
+  /api/events:
+    get:
+      summary: 공연 목록
+      responses:
+        '200':
+          description: 성공
+        '400': &id001
+          description: '오류 { error: { code, message, details } }'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: genre
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: featured
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/events/{id}:
+    get:
+      summary: 공연 상세(회차·등급별 잔여)
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+      security: []
+  /api/shows/{id}/seats:
+    get:
+      summary: 좌석 배치·상태
+      responses:
+        '200':
+          description: 성공
+        '400': *id001
+        '404': *id001
+      security: []
+      parameters:
+      - name: zone
+        in: query
+        required: false
+        schema:
+          type: string
+  /internal/shows/{id}:
+    get:
+      summary: 회차 정보(내부, reservation SA)
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+      security: []
+  /internal/shows/{id}/seats/{seatId}:
+    get:
+      summary: 좌석·가격(내부, reservation SA)
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+      security: []

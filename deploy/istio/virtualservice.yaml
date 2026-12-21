@@ -1,0 +1,46 @@
+# localhost 단일 호스트 경로 라우팅(docs/istio.md). /internal/*, /v1/* 는 라우팅하지 않고 404(SEC6).
+# web("/")은 맨 아래.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: seatline
+  namespace: seatline
+spec:
+  hosts: ["*"]
+  gateways: [seatline]
+  http:
+    - name: blocked-internal
+      match: [{ uri: { prefix: /internal/ } }, { uri: { prefix: /v1/ } }]
+      directResponse:
+        status: 404
+        body: { string: '{"error":{"code":"NOT_FOUND","message":"찾을 수 없어요."}}' }
+      headers: { response: { set: { content-type: application/json } } }
+    - name: user
+      match: [{ uri: { prefix: /api/users } }, { uri: { prefix: /api/auth } }]
+      route: [{ destination: { host: user.seatline.svc.cluster.local, port: { number: 8080 } } }]
+    - name: event-catalog
+      match: [{ uri: { prefix: /api/events } }, { uri: { prefix: /api/shows } }]
+      route: [{ destination: { host: event-catalog.seatline.svc.cluster.local, port: { number: 8080 } } }]
+    - name: queue
+      match: [{ uri: { prefix: /api/queue } }]
+      route: [{ destination: { host: queue.seatline.svc.cluster.local, port: { number: 8080 } } }]
+    - name: reservation
+      match: [{ uri: { prefix: /api/reservations } }]
+      route: [{ destination: { host: reservation.seatline.svc.cluster.local, port: { number: 8080 } } }]
+    - name: payment
+      match: [{ uri: { prefix: /api/payments } }]
+      route: [{ destination: { host: payment.seatline.svc.cluster.local, port: { number: 8080 } } }]
+    - name: analytics
+      match: [{ uri: { prefix: /api/analytics } }]
+      route: [{ destination: { host: analytics.seatline.svc.cluster.local, port: { number: 8080 } } }]
+    - name: api-unknown
+      match: [{ uri: { prefix: /api/ } }]
+      directResponse:
+        status: 404
+        body: { string: '{"error":{"code":"NOT_FOUND","message":"찾을 수 없어요."}}' }
+      headers: { response: { set: { content-type: application/json } } }
+    - name: mock-pg
+      match: [{ uri: { prefix: /pg/ } }]
+      route: [{ destination: { host: mock-pg.seatline.svc.cluster.local, port: { number: 8080 } } }]
+    - name: web
+      route: [{ destination: { host: web.seatline.svc.cluster.local, port: { number: 8080 } } }]

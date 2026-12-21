@@ -1,0 +1,42 @@
+# istioctl install -f deploy/platform/istio/istio.yaml -y   (make platform)
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+metadata:
+  name: seatline
+  namespace: istio-system
+spec:
+  profile: default
+  meshConfig:
+    defaultConfig:
+      holdApplicationUntilProxyStarts: true
+    enableTracing: true
+    extensionProviders:
+      - name: otel
+        opentelemetry:
+          service: otel-collector.observability.svc.cluster.local
+          port: 4317
+  components:
+    pilot:
+      k8s:
+        env:
+          # JWKS는 istiod가 아니라 Envoy가 메시 안(mTLS)에서 직접 받는다. user가 STRICT mTLS라
+          # 메시 밖 istiod의 평문 요청은 거부되기 때문.
+          - name: PILOT_JWT_ENABLE_REMOTE_JWKS
+            value: envoy
+        resources:
+          requests: { cpu: 100m, memory: 256Mi }
+          limits: { memory: 512Mi }
+    ingressGateways:
+      - name: istio-ingressgateway
+        enabled: true
+        k8s:
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 256Mi }
+          hpaSpec: { minReplicas: 1, maxReplicas: 1 }
+  values:
+    global:
+      proxy:
+        resources:
+          requests: { cpu: 50m, memory: 64Mi }
+          limits: { memory: 192Mi }

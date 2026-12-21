@@ -1,0 +1,228 @@
+# Grafana unified alerting 프로비저닝(docs/observability.md "알림"). 연락처: Mailpit(ops@seatline.local)
+apiVersion: 1
+contactPoints:
+- orgId: 1
+  name: mailpit
+  receivers:
+  - uid: mailpit-email
+    type: email
+    settings:
+      addresses: ops@seatline.local
+      singleEmail: true
+policies:
+- orgId: 1
+  receiver: mailpit
+  group_by:
+  - alertname
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+groups:
+- orgId: 1
+  name: seatline
+  folder: seatline
+  interval: 30s
+  rules:
+  - uid: kafka-lag-high
+    title: KafkaConsumerLagHigh
+    condition: C
+    for: 2m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 컨슈머 그룹 lag > 500(2분)
+    labels:
+      team: seatline
+    data:
+    - refId: A
+      datasourceUid: prometheus
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        expr: max(sum by (consumergroup) (kafka_consumergroup_lag))
+        instant: true
+        intervalMs: 15000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 500
+  - uid: notification-dlq
+    title: NotificationDLQ
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: notification.dlq 유입
+    labels:
+      team: seatline
+    data:
+    - refId: A
+      datasourceUid: prometheus
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        expr: sum(increase(notification_dlq_total[5m]))
+        instant: true
+        intervalMs: 15000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: http-5xx-high
+    title: Http5xxRateHigh
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: 서비스별 5xx 비율 > 5%(5분)
+    labels:
+      team: seatline
+    data:
+    - refId: A
+      datasourceUid: prometheus
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        expr: max(sum by (destination_workload) (rate(istio_requests_total{reporter="destination",destination_workload_namespace="seatline",response_code=~"5.."}[5m]))
+          / clamp_min(sum by (destination_workload) (rate(istio_requests_total{reporter="destination",destination_workload_namespace="seatline"}[5m])),
+          0.001))
+        instant: true
+        intervalMs: 15000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0.05
+  - uid: outbox-backlog
+    title: OutboxBacklog
+    condition: C
+    for: 2m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: outbox_pending > 100(2분)
+    labels:
+      team: seatline
+    data:
+    - refId: A
+      datasourceUid: prometheus
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        expr: max(outbox_pending)
+        instant: true
+        intervalMs: 15000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 100
+  - uid: saga-failure-high
+    title: SagaFailureRateHigh
+    condition: C
+    for: 5m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: Saga 실패율 > 30%(최근 15분, 5분 지속)
+    labels:
+      team: seatline
+    data:
+    - refId: A
+      datasourceUid: prometheus
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        expr: sum(increase(reservation_cancelled_total{reason=~"PAYMENT_FAILED|EXPIRED"}[15m]))
+          / clamp_min(sum(increase(reservation_holds_total{result="ok"}[15m])), 1)
+        instant: true
+        intervalMs: 15000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0.3

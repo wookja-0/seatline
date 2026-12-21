@@ -1,0 +1,84 @@
+# docs/api.md 기준. make contract(K3)가 경로·코드를 문서와 비교한다.
+openapi: 3.1.0
+info:
+  title: seatline queue
+  version: 1.0.0
+  description: docs/api.md 기준. 시간은 +09:00 RFC3339, 금액은 원 단위 정수, ID는 UUIDv7.
+servers:
+- url: http://localhost
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+security:
+- bearer: []
+paths:
+  /api/queue/{showId}/enter:
+    post:
+      summary: 대기열 진입(멱등)
+      responses:
+        '200':
+          description: 성공
+        '404': &id001
+          description: '오류 { error: { code, message, details } }'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409': *id001
+  /api/queue/{showId}/status:
+    get:
+      summary: 순번·입장 토큰
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+  /api/queue/{showId}:
+    delete:
+      summary: 대기 취소
+      responses:
+        '204':
+          description: 내용 없음
+  /api/queue/{showId}/stats:
+    get:
+      summary: 대기 통계
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+      security: []
+  /internal/jwks:
+    get:
+      summary: 입장 토큰 JWKS(내부, reservation SA)
+      responses:
+        '200':
+          description: 성공
+      security: []
+  /internal/admissions/{showId}/{userId}:
+    get:
+      summary: 유효 입장 jti(내부, reservation SA)
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+      security: []

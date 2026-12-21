@@ -1,0 +1,91 @@
+# docs/api.md 기준. make contract(K3)가 경로·코드를 문서와 비교한다.
+openapi: 3.1.0
+info:
+  title: seatline reservation
+  version: 1.0.0
+  description: docs/api.md 기준. 시간은 +09:00 RFC3339, 금액은 원 단위 정수, ID는 UUIDv7.
+servers:
+- url: http://localhost
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+security:
+- bearer: []
+paths:
+  /api/reservations:
+    post:
+      summary: 좌석 선점(X-Admission-Token)
+      responses:
+        '201':
+          description: 생성
+        '400': &id001
+          description: '오류 { error: { code, message, details } }'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403': *id001
+        '409': *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - showId
+              - seatIds
+              properties:
+                showId:
+                  type: string
+                seatIds:
+                  type: array
+    get:
+      summary: 내 예매
+      responses:
+        '200':
+          description: 성공
+        '400': *id001
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/reservations/{id}:
+    get:
+      summary: 예약 조회
+      responses:
+        '200':
+          description: 성공
+        '403': *id001
+        '404': *id001
+    delete:
+      summary: 취소(HELD) 또는 환불(CONFIRMED)
+      responses:
+        '200':
+          description: 성공
+        '403': *id001
+        '404': *id001
+        '409': *id001

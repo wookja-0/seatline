@@ -1,0 +1,17 @@
+# docs/kafka.md 표 그대로. 토픽 12개.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - kafka.yaml
+  - topics/queue-admitted.yaml
+  - topics/reservation-held.yaml
+  - topics/reservation-confirmed.yaml
+  - topics/reservation-cancelled.yaml
+  - topics/reservation-expire-requested.yaml
+  - topics/payment-ready.yaml
+  - topics/payment-completed.yaml
+  - topics/payment-failed.yaml
+  - topics/payment-refund-requested.yaml
+  - topics/payment-refunded.yaml
+  - topics/notification-dlq.yaml
+  - topics/event-seats.yaml

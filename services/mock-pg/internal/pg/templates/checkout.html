@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MockPay 테스트 결제창</title>
+<style>
+/* MockPay 결제창 전용 pg-* 색 토큰 */
+:root{--pg:#0B5D5E;--pg-strong:#08494A;--pg-ink:#1D2733;--pg-muted:#4B5868;--pg-bg:#E4E9EF;--pg-panel:#F2F5F8;--pg-line:#C9D2DC;--pg-line-dashed:#A6B2C0;--pg-banner:#FEF0C7;--pg-banner-ink:#7A2E0E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg-bg);color:var(--pg-ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-0.01em}
+.page{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 16px}
+.banner{width:100%;max-width:460px;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px 12px 0 0;background:var(--pg-banner);color:var(--pg-banner-ink);font-size:13px;font-weight:700}
+main{width:100%;max-width:460px;background:#fff;border-radius:0 0 16px 16px;box-shadow:0 16px 40px rgba(29,39,51,0.14);overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--pg-bg)}
+.logo{display:inline-flex;align-items:center;gap:8px}
+.logo i{width:24px;height:24px;border-radius:7px;background:var(--pg);display:inline-flex;align-items:center;justify-content:center}
+.logo i:after{content:"";width:10px;height:10px;border-radius:3px;background:#fff}
+.logo b{font-size:18px;letter-spacing:-0.02em}
+.clock{font-size:13px;color:var(--pg-muted);font-variant-numeric:tabular-nums}.clock b{color:var(--pg-ink)}
+.body{padding:24px;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-0.03em}
+dl{margin:0;display:grid;grid-template-columns:72px 1fr;gap:10px 12px;font-size:15px}
+dt{color:var(--pg-muted)}dd{margin:0;font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.amount{display:flex;justify-content:space-between;align-items:baseline;padding:16px 18px;border-radius:12px;background:var(--pg-panel)}
+.amount span{font-size:15px;font-weight:700}.amount b{font-size:28px;letter-spacing:-0.03em}
+.label{font-size:14px;font-weight:700}
+.card{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--pg-line);border-radius:12px;margin-top:10px}
+.chip{flex:none;width:44px;height:30px;border-radius:6px;background:var(--pg-ink);position:relative}
+.chip:after{content:"";position:absolute;left:6px;top:8px;width:10px;height:8px;border-radius:2px;background:#FEC84B}
+.card span{flex:1;display:flex;flex-direction:column}.card b{font-size:15px}.card small{font-size:13px;color:var(--pg-muted)}
+fieldset{margin:0;padding:14px 16px;border:1px dashed var(--pg-line-dashed);border-radius:12px;display:flex;flex-direction:column;gap:8px}
+legend{padding:0 6px;font-size:13px;font-weight:700;color:var(--pg-muted)}
+fieldset label{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;cursor:pointer}
+fieldset input{width:18px;height:18px;accent-color:var(--pg)}
+.hint{color:var(--pg-muted)}
+.actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+button{height:54px;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.cancel{background:#fff;border:1px solid var(--pg-line);color:var(--pg-ink)}
+.approve{background:var(--pg);border:0;color:#fff}.approve:hover{background:var(--pg-strong)}
+.note{margin:0;font-size:12px;line-height:1.6;color:var(--pg-muted)}
+.expired{text-align:center;padding:40px 24px;display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="banner" role="note">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+    테스트 환경 · 실제로 결제되지 않아요
+  </div>
+  <main>
+    <header>
+      <span class="logo"><i aria-hidden="true"></i><b>MockPay</b></span>
+      {{if .Active}}<span class="clock">세션 만료까지 <b id="clock" data-testid="pg-clock" data-left="{{.LeftSeconds}}">{{.Clock}}</b></span>{{end}}
+    </header>
+    {{if .Active}}
+    <form class="body" method="post" action="/pg/checkout/{{.SessionID}}/authorize">
+      <h1>결제 승인</h1>
+      <dl>
+        <dt>가맹점</dt><dd>seatline</dd>
+        <dt>상품</dt><dd data-testid="pg-order-name">{{.OrderName}}</dd>
+        <dt>주문번호</dt><dd class="num">{{.OrderID}}</dd>
+      </dl>
+      <div class="amount"><span>결제 금액</span><b class="num" data-testid="pg-amount">{{.AmountText}}</b></div>
+      <div>
+        <span class="label">결제 수단</span>
+        <div class="card"><i class="chip" aria-hidden="true"></i><span><b>{{.MethodName}}</b><small class="num">•••• 0000 · 일시불</small></span></div>
+      </div>
+      <fieldset>
+        <legend>테스트 결과 선택 (E2E용)</legend>
+        <label><input type="radio" name="outcome" value="approve" checked data-testid="pg-test-outcome-approve"><span><b>승인</b> <span class="hint">→ successUrl</span></span></label>
+        <label><input type="radio" name="outcome" value="declined" data-testid="pg-test-outcome-declined"><span><b>카드 거절</b> <span class="hint">→ failUrl, CARD_DECLINED</span></span></label>
+        <label><input type="radio" name="outcome" value="limit" data-testid="pg-test-outcome-limit"><span><b>한도 초과</b> <span class="hint">→ failUrl, LIMIT_EXCEEDED</span></span></label>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" class="cancel" name="outcome" value="cancel" formnovalidate data-testid="pg-cancel">취소</button>
+        <button type="submit" class="approve" data-testid="pg-approve">{{.AmountText}} 승인</button>
+      </div>
+      <p class="note">seatline 로컬 실습용 가짜 PG예요. 실제 카드 정보를 입력하지 마세요. 승인 결과는 가맹점의 성공·실패 주소로 전달돼요.</p>
+    </form>
+    {{else}}
+    <div class="expired" data-testid="pg-expired">
+      <h1>결제 시간이 지났어요</h1>
+      <p class="note">이 결제창은 더 이상 쓸 수 없어요. 가맹점 화면으로 돌아가 다시 결제해 주세요.</p>
+    </div>
+    {{end}}
+  </main>
+</div>
+{{if .Active}}
+<script>
+// 세션 만료 카운트다운(분은 0 채움 없음). 0이 돼도 화면은 그대로 두고, 그 뒤 승인하면 서버가 failUrl(SESSION_EXPIRED)로 보낸다.
+(function(){var el=document.getElementById("clock");var left=+el.dataset.left;
+setInterval(function(){left=Math.max(0,left-1);el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");},1000);})();
+</script>
+{{end}}
+</body>
+</html>

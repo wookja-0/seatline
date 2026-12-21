@@ -1,0 +1,19 @@
+# ArgoCD(차트 argo-cd 10.20.12, v3.6.6). Git 저장소는 클러스터 안 Gitea, 앱은 deploy/argocd(app-of-apps)
+global:
+  domain: localhost
+configs:
+  params:
+    server.insecure: true
+  cm:
+    timeout.reconciliation: 60s          # 기본 180s → make release 뒤 반영을 빠르게
+dex: { enabled: false }
+notifications: { enabled: false }
+applicationSet: { enabled: false }
+controller:
+  resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 512Mi } }
+repoServer:
+  resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 256Mi } }
+server:
+  resources: { requests: { cpu: 25m, memory: 64Mi }, limits: { memory: 128Mi } }
+redis:
+  resources: { requests: { cpu: 25m, memory: 32Mi }, limits: { memory: 64Mi } }

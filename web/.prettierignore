@@ -1,0 +1,5 @@
+.next
+node_modules
+app/globals.css
+lib/format.ts
+app/fonts.ts

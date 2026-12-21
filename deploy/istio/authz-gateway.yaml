@@ -1,0 +1,25 @@
+# Gateway 접근 규칙(docs/istio.md 2): 공개 경로 외 /api/* 는 유효 토큰 필수, /api/analytics/* 는 role=admin.
+# ALLOW 정책이 하나라도 있으면 어느 규칙에도 맞지 않는 요청은 403.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: gateway-access
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels: { istio: ingressgateway }
+  action: ALLOW
+  rules:
+    # 공개: web·결제창·그 밖 /api 아닌 경로(/internal, /v1 은 VirtualService가 404)
+    - to: [{ operation: { notPaths: ["/api/*"] } }]
+    # 공개 API
+    - to: [{ operation: { paths: ["/api/auth/*"] } }]
+    - to: [{ operation: { methods: ["POST"], paths: ["/api/users"] } }]
+    - to: [{ operation: { methods: ["GET"], paths: ["/api/events", "/api/events/*", "/api/shows/{*}/seats", "/api/queue/{*}/stats"] } }]
+    # 로그인 필요(유효 JWT)
+    - from: [{ source: { requestPrincipals: ["seatline-user/*"] } }]
+      to: [{ operation: { paths: ["/api/*"], notPaths: ["/api/analytics/*"] } }]
+    # 관리자
+    - from: [{ source: { requestPrincipals: ["seatline-user/*"] } }]
+      to: [{ operation: { paths: ["/api/analytics/*"] } }]
+      when: [{ key: "request.auth.claims[role]", values: ["admin"] }]

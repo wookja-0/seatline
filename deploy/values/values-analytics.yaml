@@ -1,0 +1,15 @@
+name: analytics
+env:
+  KAFKA_BROKERS: seatline-kafka-kafka-bootstrap.kafka.svc:9092
+  USER_JWKS_URL: http://user.seatline:8080/api/auth/.well-known/jwks.json
+  CATALOG_URL: http://event-catalog.seatline:8080
+envFromSecrets:
+  - { name: analytics-db, keys: { DATABASE_URL: url } }
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 512Mi }
+migration:
+  enabled: true
+  command: ["alembic", "upgrade", "head"]
+keda: { enabled: false, group: analytics-sales, topics: [reservation.confirmed], lagThreshold: 200, min: 1, max: 2 }
+image: { tag: "1870297" }   # make release가 갱신

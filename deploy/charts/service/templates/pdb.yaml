@@ -1,0 +1,11 @@
+{{- if and .Values.pdb.enabled (ge (int .Values.replicas) 2) }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "svc.name" . }}
+  labels: {{- include "svc.labels" . | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: {{ include "svc.name" . }} }
+{{- end }}

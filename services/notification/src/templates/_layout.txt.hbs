@@ -1,0 +1,14 @@
+{{title}}
+
+{{> @partial-block}}
+
+{{#each rows}}
+{{this.[0]}}: {{this.[1]}}
+{{/each}}
+{{#if showCode}}
+입장 코드: {{code}}
+{{/if}}
+
+{{cta}}: {{ctaHref}}
+
+이 메일은 발신 전용이에요. seatline은 Kafka와 Istio 실습용 로컬 서비스라 실제 결제나 청구가 일어나지 않아요. 모든 시간은 KST 기준이에요.

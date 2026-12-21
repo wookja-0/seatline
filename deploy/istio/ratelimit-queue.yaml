@@ -1,0 +1,54 @@
+# Gateway local rate limit, /api/queue/* 만(docs/security.md "rate limit"): 토큰 버킷 max 400, 초당 200 보충. 초과 429.
+# 1) HTTP 필터 체인에 local_ratelimit 를 넣되 기본 버킷은 없음(제한 안 함)
+# 2) VirtualService 의 route "queue" 에만 per-route 버킷을 붙인다
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: queue-ratelimit
+  namespace: istio-system
+spec:
+  workloadSelector:
+    labels: { istio: ingressgateway }
+  configPatches:
+    - applyTo: HTTP_FILTER
+      match:
+        context: GATEWAY
+        listener:
+          filterChain:
+            filter:
+              name: envoy.filters.network.http_connection_manager
+              subFilter: { name: envoy.filters.http.router }
+      patch:
+        operation: INSERT_BEFORE
+        value:
+          name: envoy.filters.http.local_ratelimit
+          typed_config:
+            "@type": type.googleapis.com/udpa.type.v1.TypedStruct
+            type_url: type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+            value:
+              stat_prefix: http_local_rate_limiter
+    - applyTo: HTTP_ROUTE
+      match:
+        context: GATEWAY
+        routeConfiguration:
+          vhost:
+            route: { name: queue }
+      patch:
+        operation: MERGE
+        value:
+          typed_per_filter_config:
+            envoy.filters.http.local_ratelimit:
+              "@type": type.googleapis.com/udpa.type.v1.TypedStruct
+              type_url: type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+              value:
+                stat_prefix: queue_rate_limiter
+                token_bucket: { max_tokens: 400, tokens_per_fill: 200, fill_interval: 1s }
+                filter_enabled:
+                  runtime_key: queue_ratelimit_enabled
+                  default_value: { numerator: 100, denominator: HUNDRED }
+                filter_enforced:
+                  runtime_key: queue_ratelimit_enforced
+                  default_value: { numerator: 100, denominator: HUNDRED }
+                response_headers_to_add:
+                  - append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                    header: { key: x-local-rate-limit, value: "true" }

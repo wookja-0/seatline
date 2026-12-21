@@ -1,0 +1,15 @@
+{
+  "id": "0193f7a2-0000-7000-8000-000000000011",
+  "type": "event.seats",
+  "source": "reservation",
+  "time": "2026-12-18T14:00:00+09:00",
+  "version": 1,
+  "data": {
+    "showId": "01a22cfb-fae8-7bc7-b7c9-8ad7f6dc6409",
+    "seatId": "01a2321e-a981-7215-95aa-5c464db55d07",
+    "zone": "B",
+    "grade": "R",
+    "state": "HELD",
+    "version": 1
+  }
+}

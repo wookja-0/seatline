@@ -1,0 +1,18 @@
+# I6 timeout 2s, retries 2(5xx,reset) — 승인은 Idempotency-Key가 있어 재시도해도 한 번만 승인된다(docs/istio.md 6).
+# 재시도를 보이려고 mock-pg 자체가 503을 50% 돌려주게 한다(scripts/experiment.sh가 CONFIRM_FAIL_RATE=0.5).
+# Istio fault abort는 router 앞에서 끊겨 재시도되지 않으므로 쓰지 않는다.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: mock-pg-experiment
+  namespace: seatline
+spec:
+  hosts: [mock-pg.seatline.svc.cluster.local]
+  http:
+    - name: confirm-retry
+      match: [{ uri: { exact: /v1/payments/confirm } }]
+      timeout: 2s
+      retries: { attempts: 2, perTryTimeout: 2s, retryOn: "5xx,reset" }
+      route: [{ destination: { host: mock-pg.seatline.svc.cluster.local } }]
+    - name: default
+      route: [{ destination: { host: mock-pg.seatline.svc.cluster.local } }]

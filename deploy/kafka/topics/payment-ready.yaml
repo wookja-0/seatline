@@ -1,0 +1,13 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: payment-ready
+  namespace: kafka
+  labels: { strimzi.io/cluster: seatline-kafka }
+spec:
+  topicName: payment.ready
+  partitions: 3
+  replicas: 1
+  config:
+    cleanup.policy: delete
+    retention.ms: 604800000

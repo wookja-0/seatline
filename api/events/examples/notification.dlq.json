@@ -1,0 +1,50 @@
+{
+  "id": "0193f7a2-0000-7000-8000-000000000012",
+  "type": "notification.dlq",
+  "source": "notification",
+  "time": "2026-12-18T14:00:00+09:00",
+  "version": 1,
+  "data": {
+    "original": {
+      "id": "0193f7a2-0000-7000-8000-000000000003",
+      "type": "reservation.confirmed",
+      "source": "reservation",
+      "time": "2026-12-18T14:00:00+09:00",
+      "version": 1,
+      "data": {
+        "reservationId": "0193f7a2-1c3d-7a10-8b20-000000000001",
+        "code": "R-00000001",
+        "userId": "0193f7a2-1c3d-7a10-8b20-0000000000aa",
+        "showId": "01a22cfb-fae8-7bc7-b7c9-8ad7f6dc6409",
+        "eventId": "01a22cf8-1000-7000-8000-000000000001",
+        "seats": [
+          {
+            "seatId": "01a2321e-a981-7215-95aa-5c464db55d07",
+            "zone": "B",
+            "row": "D",
+            "no": 8,
+            "grade": "R",
+            "price": 99000
+          },
+          {
+            "seatId": "01a2321e-a981-7215-95aa-5c464db55d08",
+            "zone": "B",
+            "row": "D",
+            "no": 9,
+            "grade": "R",
+            "price": 99000
+          }
+        ],
+        "amount": 198000,
+        "paymentId": "0193f7a2-1c3d-7a10-8b20-0000000000b1",
+        "confirmedAt": "2026-12-18T14:00:00+09:00",
+        "eventTitle": "겨울 재즈 나이트",
+        "venue": "한강아트홀",
+        "startsAt": "2027-01-16T19:30:00+09:00"
+      }
+    },
+    "error": "SMTP connection refused",
+    "attempts": 3,
+    "failedAt": "2026-12-18T14:00:00+09:00"
+  }
+}

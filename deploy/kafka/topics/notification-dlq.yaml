@@ -1,0 +1,13 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: notification-dlq
+  namespace: kafka
+  labels: { strimzi.io/cluster: seatline-kafka }
+spec:
+  topicName: notification.dlq
+  partitions: 1
+  replicas: 1
+  config:
+    cleanup.policy: delete
+    retention.ms: 1209600000

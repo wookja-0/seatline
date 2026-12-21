@@ -1,0 +1,111 @@
+# docs/api.md 기준. make contract(K3)가 경로·코드를 문서와 비교한다.
+openapi: 3.1.0
+info:
+  title: seatline user
+  version: 1.0.0
+  description: docs/api.md 기준. 시간은 +09:00 RFC3339, 금액은 원 단위 정수, ID는 UUIDv7.
+servers:
+- url: http://localhost
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+security:
+- bearer: []
+paths:
+  /api/users:
+    post:
+      summary: 가입
+      responses:
+        '201':
+          description: 생성
+        '400': &id001
+          description: '오류 { error: { code, message, details } }'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409': *id001
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              - name
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                name:
+                  type: string
+  /api/auth/login:
+    post:
+      summary: 로그인(JWT RS256 발급)
+      responses:
+        '200':
+          description: 성공
+        '400': *id001
+        '401': *id001
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+  /api/users/me:
+    get:
+      summary: 내 정보
+      responses:
+        '200':
+          description: 성공
+        '401': *id001
+  /api/auth/.well-known/jwks.json:
+    get:
+      summary: JWKS
+      responses:
+        '200':
+          description: 성공
+      security: []
+  /internal/users/{id}:
+    get:
+      summary: 수신자 조회(내부, notification SA)
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+      security: []

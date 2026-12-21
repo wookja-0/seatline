@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: seatline
+  labels: { istio-injection: enabled, app.kubernetes.io/part-of: seatline }
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kafka
+  labels: { istio-injection: disabled, app.kubernetes.io/part-of: seatline }
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: data
+  labels: { istio-injection: disabled, app.kubernetes.io/part-of: seatline }
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+  labels: { istio-injection: disabled, app.kubernetes.io/part-of: seatline }

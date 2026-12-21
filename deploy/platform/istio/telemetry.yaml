@@ -1,0 +1,11 @@
+# 메시 전체 트레이스 100% → OTel Collector (docs/observability.md)
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: mesh-default
+  namespace: istio-system
+spec:
+  tracing:
+    - providers:
+        - name: otel
+      randomSamplingPercentage: 100

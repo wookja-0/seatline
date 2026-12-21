@@ -1,0 +1,12 @@
+# seatline 대시보드·알림을 Istio 애드온 Grafana에 얹는다. profiles/standard 가 이 디렉터리를 포함한다.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: seatline-grafana-dashboards
+    namespace: istio-system
+    files: [dashboards/seatline-business.json, dashboards/seatline-saga.json, dashboards/seatline-kafka.json, dashboards/seatline-http.json]
+    options: { disableNameSuffixHash: true }
+  - name: seatline-grafana-alerting
+    namespace: istio-system
+    files: [alerting/seatline-alerts.yaml]
+    options: { disableNameSuffixHash: true }

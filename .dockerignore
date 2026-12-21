@@ -1,0 +1,13 @@
+# 이미지 빌드 컨텍스트에서 제외(비밀값·산출물은 절대 이미지에 들어가지 않게)
+.secrets
+.host
+.git
+artifacts
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/__pycache__
+**/.venv
+web/e2e
+docs

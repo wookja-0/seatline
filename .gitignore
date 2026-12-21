@@ -1,0 +1,11 @@
+.secrets/
+.env*
+*.local.env
+artifacts/
+node_modules/
+dist/
+.next/
+coverage/
+__pycache__/
+.venv/
+.host/

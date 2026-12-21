@@ -1,0 +1,52 @@
+# 서비스 간 권한(docs/security.md "서비스 간 권한", docs/istio.md 3). 허용 호출자 외에는 DENY(403).
+# 공개 경로(/api/*)와 probe·메트릭(sidecar가 처리)은 그대로 둔다.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: user-internal
+  namespace: seatline
+spec:
+  selector: { matchLabels: { app: user } }
+  action: DENY
+  rules:
+    - from: [{ source: { notPrincipals: ["cluster.local/ns/seatline/sa/notification"] } }]
+      to: [{ operation: { paths: ["/internal/*"] } }]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: event-catalog-internal
+  namespace: seatline
+spec:
+  selector: { matchLabels: { app: event-catalog } }
+  action: DENY
+  rules:
+    - from: [{ source: { notPrincipals: ["cluster.local/ns/seatline/sa/reservation"] } }]
+      to: [{ operation: { paths: ["/internal/*"] } }]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: queue-internal
+  namespace: seatline
+spec:
+  selector: { matchLabels: { app: queue } }
+  action: DENY
+  rules:
+    - from: [{ source: { notPrincipals: ["cluster.local/ns/seatline/sa/reservation"] } }]
+      to: [{ operation: { paths: ["/internal/*"] } }]
+---
+# mock-pg: 서버 간 /v1/* 는 payment만, 브라우저 결제창 /pg/* 는 ingress gateway만
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: mock-pg-callers
+  namespace: seatline
+spec:
+  selector: { matchLabels: { app: mock-pg } }
+  action: DENY
+  rules:
+    - from: [{ source: { notPrincipals: ["cluster.local/ns/seatline/sa/payment"] } }]
+      to: [{ operation: { paths: ["/v1/*"] } }]
+    - from: [{ source: { notPrincipals: ["cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account"] } }]
+      to: [{ operation: { paths: ["/pg/*"] } }]

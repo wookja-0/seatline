@@ -1,0 +1,46 @@
+# I4 오픈 시점 rate limit — 실험용으로 /api/queue 버킷을 줄여(max 40, 초당 20) k6에서 429 비율을 관찰한다.
+# 기본 값(400/200/1s)은 deploy/istio/ratelimit-queue.yaml. 원복은 그 파일을 다시 적용.
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: queue-ratelimit
+  namespace: istio-system
+spec:
+  workloadSelector:
+    labels: { istio: ingressgateway }
+  configPatches:
+    - applyTo: HTTP_FILTER
+      match:
+        context: GATEWAY
+        listener:
+          filterChain:
+            filter:
+              name: envoy.filters.network.http_connection_manager
+              subFilter: { name: envoy.filters.http.router }
+      patch:
+        operation: INSERT_BEFORE
+        value:
+          name: envoy.filters.http.local_ratelimit
+          typed_config:
+            "@type": type.googleapis.com/udpa.type.v1.TypedStruct
+            type_url: type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+            value: { stat_prefix: http_local_rate_limiter }
+    - applyTo: HTTP_ROUTE
+      match:
+        context: GATEWAY
+        routeConfiguration: { vhost: { route: { name: queue } } }
+      patch:
+        operation: MERGE
+        value:
+          typed_per_filter_config:
+            envoy.filters.http.local_ratelimit:
+              "@type": type.googleapis.com/udpa.type.v1.TypedStruct
+              type_url: type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+              value:
+                stat_prefix: queue_rate_limiter
+                token_bucket: { max_tokens: 40, tokens_per_fill: 20, fill_interval: 1s }
+                filter_enabled: { runtime_key: queue_ratelimit_enabled, default_value: { numerator: 100, denominator: HUNDRED } }
+                filter_enforced: { runtime_key: queue_ratelimit_enforced, default_value: { numerator: 100, denominator: HUNDRED } }
+                response_headers_to_add:
+                  - append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                    header: { key: x-local-rate-limit, value: "true" }

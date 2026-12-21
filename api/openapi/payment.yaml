@@ -1,0 +1,131 @@
+# docs/api.md 기준. make contract(K3)가 경로·코드를 문서와 비교한다.
+openapi: 3.1.0
+info:
+  title: seatline payment
+  version: 1.0.0
+  description: docs/api.md 기준. 시간은 +09:00 RFC3339, 금액은 원 단위 정수, ID는 UUIDv7.
+servers:
+- url: http://localhost
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+security:
+- bearer: []
+paths:
+  /api/payments:
+    post:
+      summary: 결제 시작(mock-pg 세션)
+      responses:
+        '201':
+          description: 생성
+        '400': &id001
+          description: '오류 { error: { code, message, details } }'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403': *id001
+        '409': *id001
+        '503': *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reservationId
+              - method
+              properties:
+                reservationId:
+                  type: string
+                method:
+                  type: string
+    get:
+      summary: 결제 시도 목록
+      responses:
+        '200':
+          description: 성공
+      parameters:
+      - name: reservationId
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/payments/confirm:
+    post:
+      summary: 승인(paymentId 기준 멱등)
+      responses:
+        '200':
+          description: 성공
+        '402': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+        '422': *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - paymentId
+              - pgToken
+              - amount
+              properties:
+                paymentId:
+                  type: string
+                pgToken:
+                  type: string
+                amount:
+                  type: integer
+  /api/payments/{id}/fail:
+    post:
+      summary: 결제창 실패·취소 기록
+      responses:
+        '200':
+          description: 성공
+        '400': *id001
+        '403': *id001
+        '404': *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - code
+              properties:
+                code:
+                  type: string
+  /api/payments/{id}:
+    get:
+      summary: 결제 시도 조회
+      responses:
+        '200':
+          description: 성공
+        '403': *id001
+        '404': *id001

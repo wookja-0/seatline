@@ -1,0 +1,14 @@
+# make deploy OVERRIDES=test 로 얹는 테스트용 짧은 값(docs/config.md). 서비스별 env를 이름 아래에 둔다.
+overrides:
+  reservation:
+    env:
+      HOLD_TTL: 30s
+  expiry-worker:
+    env:
+      EXPIRY_INTERVAL: 5s
+  payment:
+    env:
+      PAYMENT_MIN_REMAINING: 5s   # HOLD_TTL=30s 에서도 결제를 시작할 수 있게(S7)
+  web:
+    env:
+      PAYMENT_MIN_REMAINING: 5s

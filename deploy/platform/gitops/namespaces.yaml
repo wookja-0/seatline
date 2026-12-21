@@ -1,0 +1,18 @@
+# GitOps 네임스페이스(사이드카 주입 안 함, docs/architecture.md)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitea
+  labels: { istio-injection: disabled, app.kubernetes.io/part-of: seatline }
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd
+  labels: { istio-injection: disabled, app.kubernetes.io/part-of: seatline }
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: keda
+  labels: { istio-injection: disabled, app.kubernetes.io/part-of: seatline }

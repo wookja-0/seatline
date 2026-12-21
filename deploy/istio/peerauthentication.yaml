@@ -1,0 +1,9 @@
+# 메시 안은 모두 mTLS (docs/istio.md 1)
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: seatline
+spec:
+  mtls:
+    mode: STRICT

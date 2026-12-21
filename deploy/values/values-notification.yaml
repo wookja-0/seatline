@@ -1,0 +1,20 @@
+name: notification
+env:
+  KAFKA_BROKERS: seatline-kafka-kafka-bootstrap.kafka.svc:9092
+  SMTP_HOST: mailpit.data.svc
+  SMTP_PORT: "1025"
+  SMTP_FROM: "seatline <no-reply@seatline.local>"
+  PUBLIC_BASE_URL: http://localhost
+  USER_SERVICE_URL: http://user.seatline:8080
+  MAIL_RETRY_DELAYS_MS: "1000,4000,16000"
+envFromSecrets:
+  - { name: notification-db, keys: { DATABASE_URL: url } }
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 512Mi }
+migration:
+  enabled: true
+  command: ["node", "dist/migrate.js"]
+# KEDA ScaledObject(그룹 notification-mailer, 토픽 reservation.confirmed, lag 50)
+keda: { enabled: false, group: notification-mailer, topics: [reservation.confirmed], lagThreshold: 50, min: 1, max: 3 }
+image: { tag: "4e58bf0" }   # make release가 갱신

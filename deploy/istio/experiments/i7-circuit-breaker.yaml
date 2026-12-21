@@ -1,0 +1,36 @@
+# I7 circuit breaker: 승인 실패율 100%인 mock-pg 파드(mock-pg-faulty, scripts/experiment.sh가 띄움)를 outlier detection으로 뺀다.
+# faulty 파드는 승인(confirm)만 503이고 세션 생성은 성공한다. 같은 클러스터에서 성공이 섞이면 "연속 5xx" 카운터가 계속 0으로
+# 돌아가 ejection이 일어나지 않는다(1차 관찰, docs/experiments.md E7). 그래서 confirm 경로만 subset `confirm`(별도 Envoy 클러스터,
+# outlier 추적도 따로)으로 보내고 거기에 outlierDetection을 건다. subset 라벨은 app(=Service selector)이라 faulty 파드도 포함된다.
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: mock-pg-experiment
+  namespace: seatline
+spec:
+  host: mock-pg.seatline.svc.cluster.local
+  subsets:
+    - name: confirm
+      labels: { app: mock-pg }
+      trafficPolicy:
+        connectionPool:
+          http: { http1MaxPendingRequests: 10, maxRequestsPerConnection: 10 }
+        outlierDetection:
+          consecutive5xxErrors: 3
+          interval: 10s
+          baseEjectionTime: 30s
+          maxEjectionPercent: 100
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: mock-pg-experiment
+  namespace: seatline
+spec:
+  hosts: [mock-pg.seatline.svc.cluster.local]
+  http:
+    - name: confirm
+      match: [{ uri: { exact: /v1/payments/confirm } }]
+      route: [{ destination: { host: mock-pg.seatline.svc.cluster.local, subset: confirm } }]
+    - name: default
+      route: [{ destination: { host: mock-pg.seatline.svc.cluster.local } }]

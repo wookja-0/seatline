@@ -1,0 +1,18 @@
+name: reservation
+env:
+  KAFKA_BROKERS: seatline-kafka-kafka-bootstrap.kafka.svc:9092
+  USER_JWKS_URL: http://user.seatline:8080/api/auth/.well-known/jwks.json
+  HOLD_TTL: 5m
+  MAX_SEATS_PER_RESERVATION: "4"
+  MAX_PAYMENT_FAILURES: "3"
+  OUTBOX_POLL_INTERVAL: 200ms
+  QUEUE_INTERNAL_URL: http://queue.seatline:8080
+  CATALOG_INTERNAL_URL: http://event-catalog.seatline:8080
+  ADMISSION_REQUIRED: "true"
+  PAYMENT_URL: http://payment.seatline:8080   # 취소 전 CONFIRMING 확인(사용자 토큰으로 /api/payments)
+envFromSecrets:
+  - { name: reservation-db, keys: { DATABASE_URL: url } }
+migration:
+  enabled: true
+  command: ["/app/migrate", "up"]
+image: { tag: "15bbe5a" }   # make release가 갱신

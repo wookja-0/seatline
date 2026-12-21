@@ -1,0 +1,23 @@
+name: payment
+env:
+  KAFKA_BROKERS: seatline-kafka-kafka-bootstrap.kafka.svc:9092
+  USER_JWKS_URL: http://user.seatline:8080/api/auth/.well-known/jwks.json
+  MOCK_PG_URL: http://mock-pg.seatline:8080
+  PUBLIC_BASE_URL: http://localhost
+  PAYMENT_MIN_REMAINING: 30s
+  RECONCILE_INTERVAL: 60s
+  RECONCILE_AFTER: 30s
+  PG_CONFIRM_TIMEOUT: 20s
+  OUTBOX_POLL_INTERVAL: 200ms
+envFromSecrets:
+  - { name: payment-db, keys: { DATABASE_URL: url } }
+# Istio 기본 통계 범위에 없는 mock-pg 클러스터 재시도·outlier 통계를 낸다(docs/istio.md 6·7). 공통 podAnnotations와 합쳐진다
+podAnnotations:
+  proxy.istio.io/config: '{"proxyStatsMatcher":{"inclusionRegexps":[".*outlier_detection.*",".*upstream_rq_retry.*"]}}'
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 512Mi }
+migration:
+  enabled: true
+  command: ["node", "dist/migrate.js"]
+image: { tag: "4e58bf0" }   # make release가 갱신

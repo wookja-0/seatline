@@ -1,0 +1,98 @@
+# docs/api.md 기준. make contract(K3)가 경로·코드를 문서와 비교한다.
+openapi: 3.1.0
+info:
+  title: seatline mock-pg (가짜 PG)
+  version: 1.0.0
+  description: docs/api.md 기준. 시간은 +09:00 RFC3339, 금액은 원 단위 정수, ID는 UUIDv7.
+servers:
+- url: http://localhost
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+security:
+- bearer: []
+paths:
+  /v1/sessions:
+    post:
+      summary: 결제 세션 생성(payment SA)
+      responses:
+        '201':
+          description: 생성
+        '400': &id001
+          description: '오류 { error: { code, message, details } }'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /v1/sessions/{id}/expire:
+    post:
+      summary: 세션 무효화
+      responses:
+        '204':
+          description: 내용 없음
+      security: []
+  /v1/payments/confirm:
+    post:
+      summary: 승인(Idempotency-Key)
+      responses:
+        '200':
+          description: 성공
+        '400': *id001
+        '503': *id001
+      security: []
+  /v1/payments/{paymentId}/cancel:
+    post:
+      summary: 취소·환불(Idempotency-Key)
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+        '409': *id001
+      security: []
+  /v1/payments/{paymentId}:
+    get:
+      summary: 결제 조회
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+      security: []
+  /pg/checkout/{sessionId}:
+    get:
+      summary: 결제창 HTML(ingress gateway)
+      responses:
+        '200':
+          description: 성공
+        '404': *id001
+        '410': *id001
+      security: []
+  /pg/checkout/{sessionId}/authorize:
+    post:
+      summary: 결제창 승인·실패 → success/failUrl
+      responses:
+        '303':
+          description: 리다이렉트
+        '404': *id001
+      security: []

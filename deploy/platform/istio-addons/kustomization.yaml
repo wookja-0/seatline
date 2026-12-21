@@ -1,0 +1,33 @@
+# Istio 1.32.2 samples/addons 원본 + seatline 값(docs/config.md "플랫폼").
+# 원본 수정은 jaeger.yaml 저장소(badger → memory) 하나뿐이고, 나머지는 아래 패치로 바꾼다.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - prometheus.yaml
+  - grafana.yaml
+  - jaeger.yaml
+  - kiali.yaml
+patches:
+  - target: { kind: Deployment, name: prometheus }
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/1/args/0
+        value: --storage.tsdb.retention.time=2d
+      - op: add
+        path: /spec/template/spec/containers/1/resources
+        value: { requests: { cpu: 100m, memory: 512Mi }, limits: { memory: 1Gi } }
+  - target: { kind: Deployment, name: grafana }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value: { requests: { cpu: 20m, memory: 128Mi }, limits: { memory: 256Mi } }
+  - target: { kind: Deployment, name: jaeger }
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value: { requests: { cpu: 20m, memory: 256Mi }, limits: { memory: 512Mi } }
+  - target: { kind: Deployment, name: kiali }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value: { requests: { cpu: 10m, memory: 128Mi }, limits: { memory: 256Mi } }

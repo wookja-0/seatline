@@ -1,0 +1,11 @@
+name: web
+env:
+  APP_VERSION: v1
+  NEXT_PUBLIC_BASE_PATH: ""
+  PAYMENT_MIN_REMAINING: 30s   # 결제 버튼 비활성 기준(payment와 같은 값)
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 512Mi }
+migration:
+  enabled: false
+image: { tag: "eb71dc6" }   # make release가 갱신

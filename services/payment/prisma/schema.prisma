@@ -1,0 +1,60 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ReservationProjection {
+  reservationId String   @id @map("reservation_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  code          String
+  orderName     String   @map("order_name")
+  eventTitle    String   @default("") @map("event_title")
+  amount        Int
+  holdExpiresAt DateTime @map("hold_expires_at") @db.Timestamptz(6)
+  status        String
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("reservation_projection")
+}
+
+model Payment {
+  id            String    @id @db.Uuid
+  reservationId String    @map("reservation_id") @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  method        String
+  amount        Int
+  status        String
+  failureCode   String?   @map("failure_code")
+  pgSessionId   String?   @map("pg_session_id")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  authorizedAt  DateTime? @map("authorized_at") @db.Timestamptz(6)
+  confirmedAt   DateTime? @map("confirmed_at") @db.Timestamptz(6)
+  refundedAt    DateTime? @map("refunded_at") @db.Timestamptz(6)
+
+  @@index([reservationId])
+  @@map("payments")
+}
+
+model Outbox {
+  id          String    @id @db.Uuid
+  topic       String
+  key         String
+  payload     Json
+  traceparent String    @default("")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  publishedAt DateTime? @map("published_at") @db.Timestamptz(6)
+
+  @@map("outbox")
+}
+
+model ProcessedEvent {
+  id          String   @id @db.Uuid
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+
+  @@map("processed_events")
+}

@@ -1,0 +1,14 @@
+# make secret-scan: 로컬 비밀값 파일(gitignore 대상)은 검사 대상에서 뺀다. 커밋된 파일은 모두 검사한다.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "gitignore 된 로컬 비밀값·산출물"
+paths = [
+  '''^\.secrets/''',
+  '''^\.host/''',
+  '''(^|/)node_modules/''',
+  '''^artifacts/''',
+  '''(^|/)\.next/''',
+  '''(^|/)dist/''',
+]

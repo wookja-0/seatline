@@ -1,0 +1,17 @@
+# I5 장애 주입: payment → mock-pg /v1/payments/confirm 에 지연 3s 50%, 503 30% (docs/istio.md 5)
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: mock-pg-experiment
+  namespace: seatline
+spec:
+  hosts: [mock-pg.seatline.svc.cluster.local]
+  http:
+    - name: confirm-fault
+      match: [{ uri: { exact: /v1/payments/confirm } }]
+      fault:
+        delay: { percentage: { value: 50 }, fixedDelay: 3s }
+        abort: { percentage: { value: 30 }, httpStatus: 503 }
+      route: [{ destination: { host: mock-pg.seatline.svc.cluster.local } }]
+    - name: default
+      route: [{ destination: { host: mock-pg.seatline.svc.cluster.local } }]

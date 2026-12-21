@@ -1,0 +1,6 @@
+# Strimzi cluster operator 1.4.0 (helm oci://quay.io/strimzi-helm/strimzi-kafka-operator)
+# kafka ns만 감시한다(watchNamespaces 비움 = 자기 ns).
+watchNamespaces: []
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { memory: 384Mi }

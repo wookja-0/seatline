@@ -1,0 +1,34 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ProcessedEvent {
+  id          String   @id @db.Uuid
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+
+  @@map("processed_events")
+}
+
+model SentMail {
+  eventId   String   @id @map("event_id") @db.Uuid
+  mailType  String   @map("mail_type")
+  toEmail   String   @map("to_email")
+  messageId String   @map("message_id")
+  sentAt    DateTime @default(now()) @map("sent_at") @db.Timestamptz(6)
+
+  @@map("sent_mails")
+}
+
+model DlqReplay {
+  eventId    String   @id @map("event_id") @db.Uuid
+  replayedAt DateTime @default(now()) @map("replayed_at") @db.Timestamptz(6)
+  result     String
+
+  @@map("dlq_replays")
+}

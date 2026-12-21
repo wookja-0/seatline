@@ -1,0 +1,103 @@
+/* seatline 디자인 토큰 — Tailwind CSS v4
+ * 토큰에 없는 색·반경·그림자를 컴포넌트에서 새로 만들지 않는다.
+ */
+@import "tailwindcss";
+
+@theme {
+  /* 폰트: next/font/local 이 --font-pretendard 를 주입한다 (code/fonts.ts) */
+  --font-sans: var(--font-pretendard), "Pretendard Variable", Pretendard, system-ui, sans-serif;
+
+  /* 기본 */
+  --color-ink: #101318;
+  --color-ink-muted: #475467;
+  --color-line: #EAECF0;
+  --color-line-strong: #D0D5DD;
+  --color-surface: #F7F8FA;
+  --color-fill: #F2F4F7;
+  --color-white: #FFFFFF;
+
+  /* 브랜드 */
+  --color-brand: #D92D20;
+  --color-brand-strong: #B42318;
+  --color-brand-soft: #FEF3F2;
+  --color-brand-ring: #FEE4E2;
+  --color-brand-line: #FECDCA;
+
+  /* 상태 */
+  --color-success: #067647;
+  --color-success-soft: #ECFDF3;
+  --color-success-dot: #17B26A;
+  --color-warning: #B54708;
+  --color-warning-soft: #FFFAEB;
+  --color-warning-dot: #F79009;
+  --color-warning-line: #FEDF89;
+  --color-warning-ink: #93370D;
+
+  /* 좌석 등급 */
+  --color-grade-vip: #6941C6;
+  --color-grade-vip-soft: #EBE9FE;
+  --color-grade-r: #1570EF;
+  --color-grade-r-soft: #D1E9FF;
+  --color-grade-s: #0E7C70;
+  --color-grade-s-soft: #CCFBEF;
+
+  /* 좌석 상태 */
+  --color-seat-held: #FDB022;
+  --color-seat-held-ink: #4E1D09;
+  --color-seat-sold: #98A2B3;
+
+  /* 포스터·티켓 */
+  --color-navy: #1B2559;
+  --color-amber: #FEC84B;
+
+  /* 가짜 PG(MockPay) 전용. seatline 화면에서 쓰지 않는다 */
+  --color-pg: #0B5D5E;
+  --color-pg-strong: #08494A;
+  --color-pg-ink: #1D2733;
+  --color-pg-muted: #4B5868;
+  --color-pg-bg: #E4E9EF;
+  --color-pg-panel: #F2F5F8;
+  --color-pg-line: #C9D2DC;
+  --color-pg-line-dashed: #A6B2C0;
+  --color-pg-banner: #FEF0C7;
+  --color-pg-banner-ink: #7A2E0E;
+
+  /* 반경 */
+  --radius-badge: 6px;
+  --radius-btn-sm: 10px;
+  --radius-btn: 12px;
+  --radius-btn-lg: 14px;
+  --radius-tile: 16px;
+  --radius-card: 20px;
+  --radius-hero: 24px;
+  --radius-modal: 28px;
+
+  /* 그림자 */
+  --shadow-float: 0 12px 32px rgba(16, 24, 40, 0.06);
+  --shadow-ticket: 0 12px 32px rgba(16, 24, 40, 0.08);
+  --shadow-modal: 0 24px 48px rgba(16, 24, 40, 0.08);
+  --shadow-seg: 0 1px 3px rgba(16, 24, 40, 0.12);
+  --shadow-pg: 0 16px 40px rgba(29, 39, 51, 0.14);
+
+  /* 자간 */
+  --tracking-body: -0.01em;
+  --tracking-title: -0.03em;
+  --tracking-display: -0.04em;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-surface text-ink font-sans tracking-body antialiased;
+  }
+  /* 숫자(가격·순번·시간·좌석 수)는 항상 고정폭 숫자 */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}

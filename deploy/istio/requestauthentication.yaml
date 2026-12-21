@@ -1,0 +1,15 @@
+# Gateway JWT 검증(user JWKS). 토큰이 있는데 서명·만료가 틀리면 401, 없으면 AuthorizationPolicy가 판단.
+# audiences는 여기서 걸지 않는다: Envoy는 aud 불일치를 403으로 돌려주는데 SEC1은 401이다.
+# aud(seatline)는 모든 서비스가 직접 검증해 401로 답한다.
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: user-jwt
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels: { istio: ingressgateway }
+  jwtRules:
+    - issuer: seatline-user
+      jwksUri: http://user.seatline.svc.cluster.local:8080/api/auth/.well-known/jwks.json
+      forwardOriginalToken: true

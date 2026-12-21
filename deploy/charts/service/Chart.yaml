@@ -1,0 +1,6 @@
+apiVersion: v2
+name: service
+description: seatline 공통 서비스 chart (Deployment, Service, ServiceAccount, HPA, PDB, 마이그레이션 Job, KEDA)
+type: application
+version: 0.1.0
+appVersion: "dev"

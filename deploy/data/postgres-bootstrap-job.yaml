@@ -1,0 +1,36 @@
+# make platform 이 Postgres Ready 뒤 매번 지우고 다시 만든다(멱등 SQL).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postgres-bootstrap
+  namespace: data
+  labels: { app: postgres-bootstrap, app.kubernetes.io/part-of: seatline }
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: { app: postgres-bootstrap }
+      annotations: { sidecar.istio.io/inject: "false" }
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: psql
+          image: postgres:17
+          envFrom: [{ secretRef: { name: postgres-app-passwords } }]
+          env:
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: postgres-admin, key: password } }
+          command: ["sh", "-c"]
+          args:
+            - >-
+              psql -h postgres.data.svc -U postgres -d postgres
+              -v user_pw="$USER_PW" -v catalog_pw="$CATALOG_PW" -v reservation_pw="$RESERVATION_PW"
+              -v reservation_ro_pw="$RESERVATION_RO_PW" -v payment_pw="$PAYMENT_PW"
+              -v notification_pw="$NOTIFICATION_PW" -v analytics_pw="$ANALYTICS_PW"
+              -f /init/postgres-init.sql
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          volumeMounts: [{ name: init, mountPath: /init }]
+      volumes: [{ name: init, configMap: { name: postgres-init } }]

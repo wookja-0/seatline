@@ -1,0 +1,25 @@
+# Gitea(차트 gitea 12.7.0, Gitea 1.27.0) — 로컬 GitOps용 Git 서버. sqlite·메모리 캐시로 외부 DB·Valkey 없이(docs/operations.md GitOps)
+gitea:
+  admin:
+    existingSecret: gitea-admin        # scripts/gitops.sh가 .secrets/gitea/admin 으로 만든다(username·password)
+    email: admin@seatline.local
+    passwordMode: keepUpdated
+  config:
+    database: { DB_TYPE: sqlite3 }
+    session: { PROVIDER: memory }
+    cache: { ADAPTER: memory }
+    queue: { TYPE: level }
+    server: { DOMAIN: localhost, ROOT_URL: "http://localhost:3300/", DISABLE_SSH: true }
+    service: { DISABLE_REGISTRATION: true }
+    repository: { DEFAULT_BRANCH: main }
+    actions: { ENABLED: false }
+valkey-cluster: { enabled: false }
+valkey: { enabled: false }
+postgresql-ha: { enabled: false }
+postgresql: { enabled: false }
+persistence: { enabled: true, size: 1Gi }
+service:
+  http: { clusterIP: "" }
+resources:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits: { memory: 256Mi }

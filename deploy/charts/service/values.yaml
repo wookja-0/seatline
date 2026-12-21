@@ -1,0 +1,46 @@
+# docs/config.md "공통 Helm chart values". 서비스별 차이는 deploy/values/values-<svc>.yaml 에만 둔다.
+name: ""                     # Deployment·Service·ServiceAccount 이름
+version: v1                  # 라벨 version (canary subset)
+image:
+  repository: ""             # 비우면 k3d-seatline-registry:5001/<name>
+  tag: dev
+  pullPolicy: Always
+replicas: 1
+port: 8080
+command: []
+args: []
+commonEnv:                   # 모든 서비스 공통(docs/config.md)
+  PORT: "8080"
+  TZ: Asia/Seoul
+  LOG_LEVEL: info
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability:4317
+  OTEL_TRACES_SAMPLER: always_on
+  OTEL_METRICS_EXPORTER: none # 메트릭은 Prometheus /metrics로 수집. Node SDK 기본 OTLP 내보내기를 끈다
+  OTEL_LOGS_EXPORTER: none    # 로그는 stdout JSON
+env: {}                      # 이 서비스 전용
+overrides: {}                # { <name>: { env: {...} } } — test-overrides.yaml 용
+envFromSecrets: []           # [{ name: reservation-db, keys: { DATABASE_URL: url } }]
+secretMounts: []             # [{ secret: queue-admission-keys, path: /secrets/admission }]
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 256Mi }
+probes:
+  enabled: true
+  startup: { path: /healthz, periodSeconds: 2, failureThreshold: 30 }
+  liveness: { path: /healthz, periodSeconds: 10, timeoutSeconds: 3 }
+  readiness: { path: /readyz, periodSeconds: 5, timeoutSeconds: 3 }   # readyz 안의 DB 확인(최대 2초)보다 길게
+service:
+  enabled: true
+hpa: { enabled: false, min: 1, max: 3, cpu: 70 }
+keda: { enabled: false, group: "", topics: [], lagThreshold: 50, min: 1, max: 3, cooldownPeriod: 60 }
+pdb: { enabled: false }
+migration:                   # 배포 전 Job (sidecar 주입 끔)
+  enabled: true
+  command: ["/app/migrate", "up"]
+  image: ""                  # 비우면 서비스 이미지
+istio:
+  inject: true
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"

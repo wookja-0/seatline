@@ -1,0 +1,15 @@
+name: queue
+env:
+  REDIS_URL: redis://redis.data.svc:6379/0
+  KAFKA_BROKERS: seatline-kafka-kafka-bootstrap.kafka.svc:9092
+  USER_JWKS_URL: http://user.seatline:8080/api/auth/.well-known/jwks.json
+  ADMIT_RATE: "50"
+  ADMISSION_TTL: 10m
+  HEARTBEAT_TTL: 60s
+  ADMISSION_PRIVATE_KEY_PATH: /secrets/admission/private.pem
+secretMounts:
+  - { secret: queue-admission-keys, path: /secrets/admission }
+hpa: { enabled: false, min: 1, max: 3, cpu: 70 }
+migration:
+  enabled: false
+image: { tag: "1870297" }   # make release가 갱신

@@ -1,0 +1,13 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: reservation-cancelled
+  namespace: kafka
+  labels: { strimzi.io/cluster: seatline-kafka }
+spec:
+  topicName: reservation.cancelled
+  partitions: 6
+  replicas: 1
+  config:
+    cleanup.policy: delete
+    retention.ms: 604800000

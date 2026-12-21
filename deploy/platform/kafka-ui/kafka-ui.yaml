@@ -1,0 +1,38 @@
+# kafbat/kafka-ui (provectus kafka-ui의 유지보수 포크). lite는 replicas 0, make ui-up 때만 1.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-ui
+  namespace: kafka
+  labels: { app: kafka-ui, app.kubernetes.io/part-of: seatline }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: kafka-ui } }
+  template:
+    metadata:
+      labels: { app: kafka-ui }
+    spec:
+      containers:
+        - name: kafka-ui
+          image: ghcr.io/kafbat/kafka-ui:v1.5.1
+          env:
+            - { name: KAFKA_CLUSTERS_0_NAME, value: seatline }
+            - { name: KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS, value: seatline-kafka-kafka-bootstrap.kafka.svc:9092 }
+            - { name: DYNAMIC_CONFIG_ENABLED, value: "false" }
+            - { name: JAVA_OPTS, value: "-Xms128m -Xmx256m" }
+            - { name: TZ, value: Asia/Seoul }
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /actuator/health, port: 8080 }, periodSeconds: 10, initialDelaySeconds: 20 }
+          resources:
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 384Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-ui
+  namespace: kafka
+  labels: { app: kafka-ui }
+spec:
+  selector: { app: kafka-ui }
+  ports: [{ name: http, port: 8080, targetPort: 8080 }]
