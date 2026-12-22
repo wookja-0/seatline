@@ -2,7 +2,7 @@
 
 seatline의 주요 화면과 운영 도구를 모았습니다. 모든 스크린샷과 GIF는 로컬 k3d 클러스터에서 실제로 실행한 화면입니다.
 
-[예매 흐름](#예매-흐름) · [Istio](#istio) · [관측성](#관측성) · [GitOps·오토스케일링](#gitops오토스케일링) · [부하 테스트](#부하-테스트)
+[예매 흐름](#예매-흐름) · [API 문서](#api-문서) · [Istio](#istio) · [관측성](#관측성) · [GitOps·오토스케일링](#gitops오토스케일링) · [부하 테스트](#부하-테스트)
 
 > [!NOTE]
 > 터미널 블록은 실제 실행 출력이며, `#` 뒤 설명만 덧붙였습니다.
@@ -60,6 +60,14 @@ k6로 대기자 2,000명을 먼저 넣어 둔 상태에서 진입합니다. 순�
 | 데스크톱 | 모바일 |
 |---|---|
 | ![관리자 판매 현황](demo/img/admin.png) | ![관리자 판매 현황(모바일)](demo/img/admin-mobile.png) |
+
+## API 문서
+
+http://localhost/api-docs 에서 서비스 7개의 OpenAPI 명세를 Swagger UI로 볼 수 있습니다. Gateway와 같은 주소라서
+Try it out으로 실제 API를 바로 호출합니다. 아래는 공연 목록(`GET /api/events`)을 호출한 결과입니다. 로그인이 필요한
+API는 Authorize에 토큰을 넣고 호출합니다.
+
+![Swagger UI에서 공연 목록 API 호출](demo/img/swagger-ui.png)
 
 ## Istio
 

@@ -16,6 +16,10 @@ fi
 log "Istio 라우팅·정책: kubectl apply -f deploy/istio/ (Gateway, VirtualService, PeerAuthentication, JWT, AuthorizationPolicy)"
 kc apply -f "$REPO_ROOT/deploy/istio/" >/dev/null
 
+log "API 문서(Swagger UI): api/openapi/*.yaml → ConfigMap docs/swagger-specs, deploy/swagger-ui/"
+kc apply -f "$REPO_ROOT/deploy/swagger-ui/" >/dev/null
+kc -n docs create configmap swagger-specs --from-file="$REPO_ROOT/api/openapi" --dry-run=client -o yaml | kc apply -f - >/dev/null
+
 for s in "${svcs[@]}"; do
   [ -f "$V/values-$s.yaml" ] || die "values 없음: deploy/values/values-$s.yaml"
   files=(-f "$V/values-$s.yaml")

@@ -5,7 +5,8 @@ info:
   version: 1.0.0
   description: docs/api.md 기준. 시간은 +09:00 RFC3339, 금액은 원 단위 정수, ID는 UUIDv7.
 servers:
-- url: http://localhost
+- url: /
+  description: 이 문서를 연 주소(Gateway)
 components:
   securitySchemes:
     bearer:

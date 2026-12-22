@@ -36,6 +36,7 @@
 | `gitea` | 로컬 Git 서버(GitOps용) | disabled |
 | `istio-system` | Istio, Kiali, Prometheus, Grafana, Jaeger | — |
 | `observability` | OTel Collector | disabled |
+| `docs` | Swagger UI(API 문서, `/api-docs`) | disabled |
 | `keda`, `argocd` | GitOps, 자동 확장 | disabled |
 
 > [!NOTE]
@@ -127,6 +128,7 @@ seatline/
 │   ├── platform/             # istio/·istio-addons/, strimzi/, otel-collector/, kafka-ui/, grafana/(dashboards, alerting), profiles/(lite·standard), gitops/(gitea·argocd·keda values)
 │   ├── data/                 # postgres(+init sql, bootstrap Job), redis, mailpit
 │   ├── kafka/                # Kafka CR(kafkaExporter), KafkaNodePool, topics/
+│   ├── swagger-ui/           # API 문서(Swagger UI). 명세는 make deploy가 api/openapi에서 ConfigMap으로 만듦
 │   ├── istio/                # gateway, virtualservice, peerauthentication, requestauthentication, authz, ratelimit(EnvoyFilter), experiments/(DestinationRule 포함)
 │   ├── charts/service/       # 공통 Helm chart
 │   ├── values/               # values-<svc>.yaml (이미지 태그, KEDA ScaledObject), test-overrides.yaml, profile-lite.yaml(16GB 기기)

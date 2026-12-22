@@ -88,6 +88,7 @@
 | Strimzi operator | 256Mi | 384Mi | |
 | Kafka(KRaft, 1노드) | 1Gi | 1.5Gi | `persistent-claim` 10Gi, `-Xms512m -Xmx768m`, kafkaExporter 64Mi |
 | kafka-ui | 256Mi | 384Mi | |
+| Swagger UI | 32Mi | 64Mi | `docs` ns, `deploy/swagger-ui/` |
 | Postgres | 256Mi | 512Mi | PVC 5Gi |
 | Redis | 64Mi | 128Mi | AOF |
 | Mailpit | 32Mi | 64Mi | |

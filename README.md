@@ -188,6 +188,7 @@ export KUBECONFIG=$PWD/.host/kubeconfig
 | Grafana | `istioctl dashboard grafana --browser=false` |
 | Jaeger | `istioctl dashboard jaeger --browser=false` 실행 후 http://localhost:16686/jaeger |
 | Kiali | `make ui-up` 실행 후 `istioctl dashboard kiali --browser=false` |
+| API 문서(Swagger UI) | http://localhost/api-docs (명령 없이 바로 열림. 공개 API는 Try it out으로 바로 호출, 로그인이 필요한 API는 Authorize에 토큰 입력) |
 | 관리자 화면 | `admin@seatline.local`로 로그인(비밀번호는 `.secrets/accounts/admin`)한 뒤 `/admin` |
 
 | Grafana | Kiali |
@@ -268,6 +269,7 @@ S8), 대기열 채우기(S13), UI canary(S15), 장애 주입(S16)이 해당하�
 
 - [데모](docs/demo.md): 전체 스크린샷과 GIF
 - [아키텍처](docs/architecture.md): 서비스 구성, 네임스페이스, 레포 구조
+- [API](docs/api.md): 경로·요청·응답·오류 코드. 클러스터 실행 중에는 http://localhost/api-docs 에서 Swagger UI로 확인
 - [도메인 흐름](docs/domain-flows.md): 좌석·예매·결제 상태, Saga, 경쟁 조건
 - [이벤트](docs/events.md), [Kafka](docs/kafka.md): 페이로드, 토픽, 파티션 키
 - [Istio](docs/istio.md): 라우팅, mTLS, 권한, 실험

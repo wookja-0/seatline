@@ -14,6 +14,7 @@ Gateway 라우팅, 메시 설정, Istio 기능별 실습 시나리오 9가지를
 | `/api/reservations` | reservation | |
 | `/api/payments` | payment | |
 | `/api/analytics` | analytics | |
+| `/api-docs` | swagger-ui (`docs` ns) | API 문서. `/api/` 규칙에 걸리지 않는 공개 경로 |
 | `/pg/` | mock-pg | 가짜 PG 결제창. 브라우저가 직접 여는 경로로, 외부 도메인인 실제 PG를 흉내 냄 |
 | `/` | web | 나머지 전부. VirtualService에서 `/api/*`, `/pg/` 규칙보다 **아래**에 배치 |
 
@@ -36,7 +37,7 @@ Gateway 라우팅, 메시 설정, Istio 기능별 실습 시나리오 9가지를
 | 8 | canary | event-catalog v1/v2(v2는 응답 헤더 `x-catalog-version: v2`만 다름, `version` 라벨), `DestinationRule` subset + `VirtualService` weight 90/10 → 50/50 → 0/100 | `scripts/verify/canary.sh`가 200회 호출해 헤더 비율이 가중치 ±5%p, Kiali 트래픽 비율 |
 | 9 | UI canary (헤더·쿠키 기반) | web v1/v2(`APP_VERSION`만 다름). 쿠키 `canary=1`이면 v2, 그 외 v1. 이후 weight 90/10 → 0/100 | 쿠키 유무에 따라 푸터 `web v1`/`web v2`(S15), weight 단계마다 200회 호출 비율 ±5%p |
 
-시나리오 2의 공개 경로(토큰 없이 허용): `/api/auth`, `POST /api/users`, `GET /api/events*`, `GET /api/shows/*/seats`, `GET /api/queue/*/stats`, `/pg/*`, `/`(web)
+시나리오 2의 공개 경로(토큰 없이 허용): `/api/auth`, `POST /api/users`, `GET /api/events*`, `GET /api/shows/*/seats`, `GET /api/queue/*/stats`, `/pg/*`, `/api-docs`, `/`(web)
 
 ## 주의
 

@@ -194,6 +194,7 @@ export KUBECONFIG=$PWD/.host/kubeconfig
 | Grafana | `istioctl dashboard grafana --browser=false` |
 | Jaeger | `istioctl dashboard jaeger --browser=false`, then http://localhost:16686/jaeger |
 | Kiali | `make ui-up`, then `istioctl dashboard kiali --browser=false` |
+| API docs (Swagger UI) | http://localhost/api-docs (no command needed; public APIs work with Try it out, others need a token in Authorize) |
 | Admin page | sign in as `admin@seatline.local` (password in `.secrets/accounts/admin`), open `/admin` |
 
 | Grafana | Kiali |
@@ -276,6 +277,7 @@ Run `make verify-all` before turning on GitOps. Two checks (CF3, X3) redeploy wi
 
 - [Demo](docs/demo.md): every screenshot and GIF
 - [Architecture](docs/architecture.md): services, namespaces, repository layout
+- [API](docs/api.md): paths, requests, responses, error codes; browse them in Swagger UI at http://localhost/api-docs while the cluster runs
 - [Domain flows](docs/domain-flows.md): seat, booking and payment states, saga, race conditions
 - [Events](docs/events.md) and [Kafka](docs/kafka.md): payloads, topics, partition keys
 - [Istio](docs/istio.md): routing, mTLS, authorization, experiments

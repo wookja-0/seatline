@@ -276,6 +276,7 @@ kubectl apply -f deploy/data/postgres-bootstrap-job.yaml
 |---|---|
 | Web | `http://localhost/` |
 | API | `http://localhost/api/...` |
+| API 문서(Swagger UI) | `http://localhost/api-docs` |
 | 가짜 PG 결제창 | `http://localhost/pg/checkout/{sessionId}` (결제 흐름에서 자동으로 열림) |
 | Kiali | `istioctl dashboard kiali --browser=false` (`lite`는 먼저 `make ui-up`) |
 | Grafana | `istioctl dashboard grafana --browser=false` |

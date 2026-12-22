@@ -17,7 +17,7 @@
 | `status` | 파드·토픽·컨슈머 lag·최근 실패 테스트 요약 출력 |
 | `build SVC=` / `build` | 이미지 빌드(태그 `dev` + git 짧은 SHA). 동시 빌드 수 `BUILD_JOBS`(`lite` 1, `standard` 2) |
 | `push SVC=` / `push` | `localhost:5001`로 push |
-| `deploy SVC=` / `deploy` | 공통 Helm chart로 배포(마이그레이션 Job 포함). `OVERRIDES=test`면 `deploy/values/test-overrides.yaml` 추가 적용 |
+| `deploy SVC=` / `deploy` | 공통 Helm chart로 배포(마이그레이션 Job 포함). Istio 라우팅·정책과 Swagger UI(`/api-docs`)도 함께 적용. `OVERRIDES=test`면 `deploy/values/test-overrides.yaml` 추가 적용 |
 | `seed` / `seed-demo` / `seed-reset` | seed 적용, 데모 판매 상태 재현, 초기화 ([data-model.md](data-model.md)) |
 | `dev` | `tilt up` |
 | `lint SVC=` / `lint` | 서비스별 린트(golangci-lint, eslint, ruff). `SVC` 없이 실행하면 shellcheck(`scripts/`)와 helm lint(`deploy/charts/service`)도 실행 |

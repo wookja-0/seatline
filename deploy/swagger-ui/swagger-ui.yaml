@@ -1,0 +1,57 @@
+# API 문서(Swagger UI), Gateway 경로 /api-docs (docs/api.md).
+# make deploy가 api/openapi/*.yaml을 ConfigMap swagger-specs로 만들고 이 파일을 적용한다.
+# 서비스가 아니라 문서 도구라 seatline 네임스페이스(서비스 검증 대상) 밖 docs 네임스페이스에 둔다.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: docs
+  labels: { istio-injection: disabled, app.kubernetes.io/part-of: seatline }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: swagger-ui
+  namespace: docs
+  labels: { app: swagger-ui, app.kubernetes.io/part-of: seatline }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: swagger-ui } }
+  template:
+    metadata:
+      labels: { app: swagger-ui }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 101, runAsGroup: 101 }
+      containers:
+        - name: swagger-ui
+          image: swaggerapi/swagger-ui:v5.36.0
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            - { name: BASE_URL, value: /api-docs }
+            - name: URLS
+              value: >-
+                [{"url":"/api-docs/specs/user.yaml","name":"user"},
+                {"url":"/api-docs/specs/event-catalog.yaml","name":"event-catalog"},
+                {"url":"/api-docs/specs/queue.yaml","name":"queue"},
+                {"url":"/api-docs/specs/reservation.yaml","name":"reservation"},
+                {"url":"/api-docs/specs/payment.yaml","name":"payment"},
+                {"url":"/api-docs/specs/analytics.yaml","name":"analytics"},
+                {"url":"/api-docs/specs/mock-pg.yaml","name":"mock-pg"}]
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 64Mi }
+          readinessProbe: { httpGet: { path: /api-docs/, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /api-docs/, port: http }, periodSeconds: 30 }
+          volumeMounts: [{ name: specs, mountPath: /usr/share/nginx/html/specs, readOnly: true }]
+      volumes:
+        - name: specs
+          configMap: { name: swagger-specs }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: swagger-ui
+  namespace: docs
+  labels: { app: swagger-ui }
+spec:
+  selector: { app: swagger-ui }
+  ports: [{ name: http, port: 8080, targetPort: http }]

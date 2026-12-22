@@ -3,6 +3,11 @@
 서비스별 HTTP API의 경로, 인증, 요청·응답 필드, 오류 코드입니다. `make contract`가 이 문서와 OpenAPI(`api/openapi/`)의
 경로·응답 코드를 비교합니다. 이벤트는 [events.md](events.md)에 있습니다.
 
+> [!TIP]
+> 클러스터가 떠 있으면 http://localhost/api-docs 에서 Swagger UI로 같은 OpenAPI 명세를 보고 바로 호출해 볼 수
+> 있습니다. 로그인이 필요한 API는 `POST /api/auth/login`으로 받은 토큰을 Authorize에 넣습니다. 내부 경로(`/internal/*`,
+> `/v1/*`)는 Gateway에서 막혀 있어 404가 납니다.
+
 [공통](#공통) · [user](#user-nestjs) · [event-catalog](#event-catalog-go) · [queue](#queue-go) · [reservation](#reservation-go) · [payment](#payment-nestjs) · [mock-pg](#mock-pg-go) · [analytics](#analytics-fastapi) · [web](#web-nextjs)
 
 ## 공통

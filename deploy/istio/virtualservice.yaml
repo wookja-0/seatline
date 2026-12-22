@@ -39,6 +39,9 @@ spec:
         status: 404
         body: { string: '{"error":{"code":"NOT_FOUND","message":"찾을 수 없어요."}}' }
       headers: { response: { set: { content-type: application/json } } }
+    - name: api-docs
+      match: [{ uri: { prefix: /api-docs } }]
+      route: [{ destination: { host: swagger-ui.docs.svc.cluster.local, port: { number: 8080 } } }]
     - name: mock-pg
       match: [{ uri: { prefix: /pg/ } }]
       route: [{ destination: { host: mock-pg.seatline.svc.cluster.local, port: { number: 8080 } } }]
